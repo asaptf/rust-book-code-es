@@ -1,0 +1,11 @@
+[package]
+name = "beach-map"
+version = "0.1.0"
+description = "Mapa de la playa: leer las coordenadas de un cangrejo (capítulo 3)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

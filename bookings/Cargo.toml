@@ -1,0 +1,13 @@
+[package]
+name = "bookings"
+version = "0.1.0"
+description = "Reservas, sesiones y lista de espera: Vec, HashMap, BTreeMap, HashSet, VecDeque (capítulo 13)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,159 @@
+# Barreras de calidad (capítulo 45).
+#
+# Bloquean el merge; son rápidas y no dan falsas alarmas:
+#   deny    - licencias, vulnerabilidades y origen de las dependencias (cargo-deny, capítulo 36);
+#   semver  - la API pública de seatclass no se rompe sin versión nueva (cargo-semver-checks);
+#   zizmor  - los workflows no dan secretos ni permisos a código ajeno (capítulo 49).
+#
+# Solo informan; son lentas o ruidosas, una vez por semana y con un botón:
+#   miri, fuzz, mutants, coverage.
+name: Calidad
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 3 * * 6" # los sábados, de noche
+
+concurrency:
+  # El evento va en el nombre del grupo: lanzarlo a mano no cancela la comprobación de un push.
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ github.event_name }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  # Un workflow también es código, y un agente lo edita con las mismas ganas que Rust. zizmor
+  # detecta pull_request_target con código ajeno, permisos de más y actions sin hash.
+  zizmor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: pipx run zizmor==1.33.1 --offline .github/workflows/
+
+  # deny corre también por horario: la base de RustSec crece, y un código sin cambios puede
+  # ponerse en rojo. Por eso es la única barrera que cambia de respuesta por sí sola.
+  deny:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-deny
+      - run: cargo deny check
+
+  semver:
+    if: github.event_name == 'push' || github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # hace falta la versión anterior del código
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-semver-checks
+      - name: API pública de seatclass frente al commit anterior
+        shell: bash
+        env:
+          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if ! git cat-file -e "$BASE:seatclass/Cargo.toml" 2>/dev/null; then
+            echo "::notice::seatclass no está en $BASE, no hay con qué comparar"
+            exit 0
+          fi
+          cargo semver-checks -p seatclass --baseline-rev "$BASE"
+
+  miri:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: nightly # Miri solo existe en nightly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install nightly --profile minimal --component miri
+      - run: cargo miri test -p seatspec
+
+  fuzz:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_TOOLCHAIN: nightly # cargo-fuzz compila con un sanitizer, y eso es nightly
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install nightly --profile minimal
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-fuzz
+      - name: Cinco minutos de fuzzing del parser del plano de la sala
+        working-directory: seatspec
+        # El cargo-fuzz de install-action está compilado para musl y por defecto compila el target
+        # para su plataforma; el sanitizer necesita glibc, así que el target se indica a mano.
+        run: cargo fuzz run --target x86_64-unknown-linux-gnu parse -- -max_total_time=300
+      - name: El fallo, a un artefacto, para reproducirlo en local
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: fuzz-artifacts
+          path: seatspec/fuzz/artifacts/
+
+  mutants:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [seatspec, seatclass, ticketfmt, refunds, reminders]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-mutants
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # main.rs está excluido en .cargo/mutants.toml; --all-features mete mutantes también en el
+      # código que está detrás de features (capítulo 44).
+      - run: cargo mutants -p ${{ matrix.package }} --all-features --no-shuffle
+      - name: Informe
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mutants-${{ matrix.package }}
+          path: mutants.out/
+
+  coverage:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: rustup component add llvm-tools
+      - uses: taiki-e/install-action@17db32337b3715288dea8304bf85edea507ed2df # v2.91.4
+        with:
+          tool: cargo-llvm-cov
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - name: Cobertura de líneas, al resumen de la ejecución
+        shell: bash
+        run: |
+          cargo llvm-cov --workspace --summary-only | tee coverage.txt
+          { echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"

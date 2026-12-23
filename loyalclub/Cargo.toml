@@ -1,0 +1,13 @@
+[package]
+name = "loyalclub"
+version = "0.1.0"
+description = "Tres errores de préstamos y su arreglo sin clone, RefCell ni 'static (capítulo 34)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

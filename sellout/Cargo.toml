@@ -1,0 +1,13 @@
+[package]
+name = "sellout"
+version = "0.1.0"
+description = "Varias taquillas venden asientos de una sala desde hilos distintos (capítulo 28)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

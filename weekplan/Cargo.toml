@@ -1,0 +1,13 @@
+[package]
+name = "weekplan"
+version = "0.1.0"
+description = "El horario de la semana después de la revisión: cancelar, mover y copiar un día sin saltarse las comprobaciones (capítulo 35)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

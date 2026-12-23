@@ -1,0 +1,10 @@
+# fila asiento entrada
+3 4 adulto
+3 5 estudiante
+3 5 adulto
+12 1 adulto
+3 x infantil
+3 6
+4 2 jubilado
+0 1 adulto
+4 3 infantil

@@ -1,0 +1,69 @@
+# Ejemplos del libro "Rust para la era de los agentes": un solo workspace de Cargo.
+# Cada carpeta es un paquete; la carpeta target/, común a todos, está en la raíz.
+[workspace]
+resolver = "3"
+members = [
+    "ferris-walk", # capítulos 1–2
+    "beach-map",   # capítulo 3
+    "word-freq",   # capítulo 4
+    "split-bill",  # capítulo 5
+    "cinema",      # capítulo 6
+    "multiplex",   # capítulo 7
+    "box-office",  # capítulo 8
+    "marquee",     # capítulo 9
+    "showtime",    # capítulo 10
+    "tickets",     # capítulo 11
+    "orders",      # capítulo 12
+    "bookings",    # capítulo 13
+    "theater",     # capítulo 14
+    "tariffs",     # capítulo 15
+    "till",        # capítulo 16
+    "afisha",      # capítulo 17
+    "revenue",     # capítulo 18
+    "loyalty",     # capítulo 19
+    "projector",   # capítulo 20
+    "ids",         # capítulo 21
+    "refunds",     # capítulo 22
+    "seating",     # capítulo 23
+    "discounts",   # capítulo 24
+    "reminders",   # capítulo 25
+    "seatspec",    # capítulo 26
+    "topchart",    # capítulo 27
+    "sellout",     # capítulo 28
+    "ticketcodes", # capítulo 29
+    "showtimes",   # capítulo 30
+    "ticketdesk",  # capítulo 31
+    "pricelist",  # capítulo 32
+    "hallplan",  # capítulo 33
+    "loyalclub",  # capítulo 34
+    "weekplan",  # capítulo 35
+    "salesreport",  # capítulo 36
+    "seance",  # capítulo 37
+    "repertoire",  # capítulo 38
+    "ticketdb",  # capítulo 39
+    "checkout",  # capítulo 40
+    "boxstats",  # capítulo 41
+    "seatbits",  # capítulo 42
+    "seatmap",  # capítulo 43
+    "ticketfmt",  # capítulo 44
+    "seatclass",  # capítulo 45
+    "showboard",  # capítulo 46
+    "seatcodes",  # capítulo 47
+    "fares",  # capítulo 48
+]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.85" # la primera versión con la edición 2024
+license = "MIT"
+publish = false
+
+# Reglas comunes de los linters. Un paquete las activa con `[lints] workspace = true`.
+[workspace.lints.rust]
+unsafe_code = "forbid"
+
+[workspace.lints.clippy]
+dbg_macro = "warn"
+# Los stubs compilan en cualquier sitio (su tipo es `!`) y solo fallan al ejecutarse (capítulo 6).
+todo = "warn"
+unimplemented = "warn"

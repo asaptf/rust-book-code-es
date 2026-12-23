@@ -1,0 +1,13 @@
+[package]
+name = "tariffs"
+version = "0.1.0"
+description = "Precios de entradas y cafetería: funciones genéricas, traits propios y estándar: Add, Sum, FromStr (capítulo 15)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

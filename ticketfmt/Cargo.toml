@@ -1,0 +1,15 @@
+[package]
+name = "ticketfmt"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Entradas de cine: líneas de la taquilla, precios, recibos; tres errores que solo ve un CI completo (capítulo 44)"
+
+[features]
+# Exportación a CSV para contabilidad. CI también la prueba: cargo test --all-features
+csv = []
+
+[lints]
+workspace = true

@@ -1,0 +1,4 @@
+# Configuración de cargo-mutants para la ejecución semanal en CI (capítulo 45).
+# En los ejemplos, main.rs es un envoltorio fino sobre la biblioteca: no tiene tests y todos
+# sus mutantes sobreviven. Eso no es noticia, es ruido, y acostumbra a no leer el informe.
+exclude_globs = ["**/src/main.rs"]

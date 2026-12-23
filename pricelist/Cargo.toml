@@ -1,0 +1,27 @@
+[package]
+name = "pricelist"
+version = "0.1.0"
+description = "Lista de precios: las reglas para el agente las comprueba la máquina (capítulo 32)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+# Lints propios en vez de `workspace = true`: un paquete no puede combinar las dos formas.
+# Se repiten los lints comunes del workspace; debajo, los estrictos, el motivo del paquete.
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+# Reglas de AGENTS.md que puede comprobar la máquina.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+indexing_slicing = "deny"
+as_conversions = "deny"
+float_arithmetic = "deny"

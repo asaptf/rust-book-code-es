@@ -1,0 +1,27 @@
+[package]
+name = "seatbits"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Un envoltorio seguro para una biblioteca en C con el mapa de asientos (capítulo 42)"
+# Compila la biblioteca en C libseatbits; links evita que dos paquetes la enlacen dos veces.
+links = "seatbits"
+
+[build-dependencies]
+cc = "1"
+
+# El único paquete del libro con unsafe: no lleva `workspace = true` porque allí está
+# unsafe_code = "forbid". En lugar de la prohibición hay reglas para el código unsafe.
+[lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+
+[lints.clippy]
+dbg_macro = "warn"
+todo = "warn"
+unimplemented = "warn"
+# Cada bloque unsafe y cada unsafe impl lleva un comentario SAFETY: por qué es seguro.
+undocumented_unsafe_blocks = "deny"
+# Una operación insegura por bloque: cada una con su propio comentario.
+multiple_unsafe_ops_per_block = "deny"

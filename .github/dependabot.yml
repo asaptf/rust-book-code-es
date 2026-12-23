@@ -1,0 +1,13 @@
+# Actualización de las actions fijadas por hash (capítulo 49). Dependabot cambia a la vez el
+# hash y el comentario con la versión. Cargo.lock no se actualiza aquí: las versiones de las
+# dependencias de los ejemplos son parte del texto del libro.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    # Una versión nueva entra como pronto una semana después de salir: si la publicaron
+    # desde una cuenta robada, en una semana suele darse cuenta alguien.
+    cooldown:
+      default-days: 7

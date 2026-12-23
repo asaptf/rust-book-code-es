@@ -1,0 +1,16 @@
+[package]
+name = "seance"
+version = "0.1.0"
+description = "Herramienta de línea de comandos: horario de sesiones desde un archivo, clap, códigos de salida, salida a un pipe (capítulo 37)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+clap = { version = "4.6", features = ["derive", "env"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "seatclass"
+version = "0.4.0"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish = false
+description = "Categorías de asientos y precios: una API pública que comprueba cargo-semver-checks (capítulo 45)"
+
+[lints]
+workspace = true

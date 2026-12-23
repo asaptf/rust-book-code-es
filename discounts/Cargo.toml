@@ -1,0 +1,16 @@
+[package]
+name = "discounts"
+version = "0.1.0"
+description = "Descuento por líneas del recibo y recibo en texto: propiedades, no ejemplos (capítulo 24)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "1"
+
+[lints]
+workspace = true

@@ -1,0 +1,11 @@
+[package]
+name = "tickets"
+version = "0.1.0"
+description = "Tipos de entrada y estados de los asientos: enums, match, Option (capítulo 11)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

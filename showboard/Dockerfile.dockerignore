@@ -1,0 +1,6 @@
+# Docker usa este archivo cuando se compila con -f showboard/Dockerfile.
+target
+.git
+# Sin esto, rustup descarga en la imagen "su" 1.100 con todos los componentes del archivo,
+# aunque la 1.100.1 ya está en ella: medio minuto de más en cada compilación sin caché.
+rust-toolchain.toml

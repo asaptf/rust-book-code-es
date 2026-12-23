@@ -1,0 +1,11 @@
+[package]
+name = "multiplex"
+version = "0.1.0"
+description = "Salas de cualquier tamaño con Vec: propiedad, movimiento, Clone y Drop (capítulo 7)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

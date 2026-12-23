@@ -1,0 +1,6 @@
+# Horario del fin de semana
+2026-12-19 12:00;Inside Out 2;1;96
+2026-12-19 14:00;Dune: Parte dos;1;166
+2026-12-19 19:30;Hermano;2;96
+2026-12-20 11:00;Inside Out 2;2;96
+2026-12-20 18:00;Dune: Parte dos;1;166

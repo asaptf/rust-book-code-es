@@ -1,0 +1,11 @@
+[package]
+name = "split-bill"
+version = "0.1.0"
+description = "Dividir la cuenta de un restaurante: dinero en kopeks, sin float y sin `as` (capítulo 5)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

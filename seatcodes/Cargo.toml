@@ -1,0 +1,16 @@
+[package]
+name = "seatcodes"
+version = "0.2.0"
+description = "Códigos de asientos de una sala: 'A12' y rangos como 'A3-A6'. Una versión con API incompatible (capítulo 47)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+readme = "README.md"
+# En el paquete para crates.io solo entra lo que está en la lista. Un archivo nuevo del
+# repositorio (un script, un .env, datos grandes para tests) no llega allí por su cuenta.
+include = ["/src/**", "/tests/**", "/README.md", "/CHANGELOG.md"]
+# Los ejemplos del libro no se publican en crates.io; un crate real no necesita esta línea.
+publish = false
+
+[lints]
+workspace = true

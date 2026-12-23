@@ -1,0 +1,13 @@
+[package]
+name = "seatspec"
+version = "0.1.0"
+description = "Una lista de asientos como 'A1-A4,Б7' para la taquilla: fuzzing y tests de mutación (capítulo 26)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

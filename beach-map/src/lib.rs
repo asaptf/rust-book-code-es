@@ -1,0 +1,85 @@
+//! Mapa de la playa (capítulo 3): una persona escribe tipos y tests; el agente, el resto.
+//!
+//! Las coordenadas del cangrejo llegan en una cadena como `"3,-2"`: primero `x`, luego `y`.
+
+/// Posición del cangrejo en la arena.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct Position {
+    pub x: i32,
+    pub y: i32,
+}
+
+/// Lo que puede salir mal al interpretar una cadena de coordenadas.
+#[derive(Debug, PartialEq, Eq)]
+pub enum ParseError {
+    /// La cadena está vacía o solo tiene espacios.
+    Empty,
+    /// En la cadena falta la coma entre `x` e `y`.
+    MissingComma,
+    /// Una de las partes no es un número `i32`. Contiene esa parte, sin espacios alrededor.
+    BadNumber(String),
+}
+
+/// Convierte una cadena como `"x,y"` en un [`Position`].
+///
+/// Se admiten espacios alrededor de los números: `" 3 , -2 "` equivale a `"3,-2"`.
+pub fn parse_position(s: &str) -> Result<Position, ParseError> {
+    let input = s.trim();
+    if input.is_empty() {
+        return Err(ParseError::Empty);
+    }
+
+    let (x, y) = input.split_once(',').ok_or(ParseError::MissingComma)?;
+    let x = x.trim();
+    let y = y.trim();
+
+    let x = x.parse::<i32>().map_err(|_| ParseError::BadNumber(x.to_owned()))?;
+    let y = y.parse::<i32>().map_err(|_| ParseError::BadNumber(y.to_owned()))?;
+
+    Ok(Position { x, y })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_plain_pair() {
+        assert_eq!(parse_position("3,-2"), Ok(Position { x: 3, y: -2 }));
+    }
+
+    #[test]
+    fn trims_spaces_around_numbers() {
+        assert_eq!(parse_position(" 3 , -2 "), Ok(Position { x: 3, y: -2 }));
+    }
+
+    #[test]
+    fn empty_string_is_an_error() {
+        assert_eq!(parse_position(""), Err(ParseError::Empty));
+        assert_eq!(parse_position("   "), Err(ParseError::Empty));
+    }
+
+    #[test]
+    fn number_without_comma_is_an_error() {
+        assert_eq!(parse_position("3"), Err(ParseError::MissingComma));
+    }
+
+    #[test]
+    fn reports_the_part_that_is_not_a_number() {
+        assert_eq!(parse_position("3,cangrejo"), Err(ParseError::BadNumber("cangrejo".into())));
+    }
+
+    #[test]
+    fn extra_parts_belong_to_y_and_are_rejected() {
+        // Dividimos por la primera coma: todo lo que sigue tiene que ser el número y.
+        assert_eq!(parse_position("1,2,3"), Err(ParseError::BadNumber("2,3".into())));
+    }
+
+    #[test]
+    fn overflow_is_an_error_not_a_panic() {
+        assert_eq!(
+            parse_position("99999999999,0"),
+            Err(ParseError::BadNumber("99999999999".into()))
+        );
+    }
+}

@@ -1,0 +1,33 @@
+# Reglas para las dependencias del workspace de ejemplos (capítulo 36).
+# Para comprobarlas: cargo deny check
+
+[graph]
+all-features = true
+
+[advisories]
+# Las vulnerabilidades y los crates abandonados de la base RustSec son errores.
+ignore = []
+
+[licenses]
+# Licencias permitidas sin preguntar. Una licencia nueva en el árbol es motivo para
+# leerla y decidir, no para añadirla aquí sin decir nada.
+# BSD-3-Clause se añadió en el capítulo 38: la pide matchit, el router que lleva axum.
+# Zlib se añadió en el capítulo 39: la pide foldhash (a través de hashbrown) en sqlx.
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "BSD-3-Clause", "Zlib"]
+confidence-threshold = 0.9
+# Las dependencias de desarrollo también: su código se ejecuta en CI con `cargo test`.
+include-dev = true
+
+[bans]
+# Dos versiones de un mismo crate en el árbol dan una advertencia: a menudo es el precio
+# de una actualización, pero a veces delata una dependencia olvidada.
+multiple-versions = "warn"
+# `version = "*"` en Cargo.toml está prohibido.
+wildcards = "deny"
+deny = []
+
+[sources]
+# Solo crates.io: ni dependencias de git ni otros registros.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

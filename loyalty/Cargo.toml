@@ -1,0 +1,13 @@
+[package]
+name = "loyalty"
+version = "0.1.0"
+description = "Una cuenta de puntos familiar: Box, Rc y Weak, RefCell y Cell, y la misma tarea sin ellos (capítulo 19)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

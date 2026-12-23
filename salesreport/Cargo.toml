@@ -1,0 +1,13 @@
+[package]
+name = "salesreport"
+version = "0.1.0"
+description = "Informe de ventas: JSON y lectura de fechas sin dependencias (capítulo 36)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,0 +1,13 @@
+[package]
+name = "revenue"
+version = "0.1.0"
+description = "La recaudación de un cine: closures, adaptadores de iteradores, un iterador propio, un bucle y un iterador en ensamblador (capítulo 18)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

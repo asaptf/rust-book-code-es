@@ -1,0 +1,11 @@
+[package]
+name = "box-office"
+version = "0.1.0"
+description = "La taquilla: referencias & y &mut, la regla de un solo escritor, pasar espectadores de una sala a otra (capítulo 8)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lints]
+workspace = true

@@ -1,0 +1,128 @@
+# Comprobación de todos los ejemplos del libro. La parte VII explica este pipeline a fondo.
+#
+# Qué se comprueba:
+#   fmt     - el código tiene el formato de rustfmt;
+#   clippy  - el linter calla (las advertencias cuentan como errores);
+#   test    - los tests (con todas las features) pasan en Linux, macOS y Windows, con la
+#             versión de rust-toolchain.toml y con la stable actual;
+#   msrv    - el código compila con la versión mínima de Cargo.toml (rust-version);
+#   targets - seatmap compila sin std (capítulo 43);
+#   docker  - la imagen del panel compila, responde y se detiene con SIGTERM (capítulo 46).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 1" # los lunes: para detectar lo que rompa una stable nueva
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# El pipeline solo necesita leer el código. Un token de escritura le sobra (capítulo 49).
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: cargo fmt --all --check
+
+  clippy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      - run: cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+
+  test:
+    name: test (${{ matrix.os }}, ${{ matrix.toolchain }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        toolchain: [pinned, stable]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Toolchain
+        shell: bash
+        run: |
+          if [ "${{ matrix.toolchain }}" = pinned ]; then
+            rustup toolchain install              # versión de rust-toolchain.toml
+          else
+            rustup toolchain install stable --profile minimal
+            echo "RUSTUP_TOOLCHAIN=stable" >> "$GITHUB_ENV"
+          fi
+      - run: rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: ${{ matrix.toolchain }}
+      - run: cargo test --workspace --all-features --locked
+
+  msrv:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Versión mínima de Cargo.toml
+        shell: bash
+        run: |
+          MSRV=$(sed -n 's/^rust-version = "\([0-9.]*\)".*/\1/p' Cargo.toml)
+          rustup toolchain install "$MSRV" --profile minimal
+          echo "RUSTUP_TOOLCHAIN=$MSRV" >> "$GITHUB_ENV"
+      - run: rustc --version
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # ticketdb declara su propia rust-version, 1.94 (sqlx 0.9), capítulo 39.
+      - run: cargo check --workspace --all-targets --all-features --locked --exclude ticketdb
+
+  # Capítulo 43: seatmap compila sin std, para un microcontrolador y para WebAssembly.
+  targets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: rustup toolchain install
+      - run: rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown
+      - run: cargo build -p seatmap --locked --no-default-features --target thumbv7em-none-eabihf
+      - run: cargo build -p seatmap --locked --no-default-features --target wasm32-unknown-unknown
+
+  # Capítulo 46: la imagen del panel compila, responde desde fuera del contenedor y se detiene
+  # con SIGTERM enseguida, no 10 segundos después, cuando a Docker se le acaba la paciencia.
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: docker build -f showboard/Dockerfile -t showboard .
+      - name: La imagen responde y se detiene con la señal
+        shell: bash
+        run: |
+          docker run -d --name showboard -p 8080:8080 showboard
+          curl -fsS --retry 10 --retry-all-errors --retry-delay 1 http://127.0.0.1:8080/health
+          start=$(date +%s)
+          docker stop showboard
+          took=$(( $(date +%s) - start ))
+          code=$(docker inspect showboard --format '{{.State.ExitCode}}')
+          docker logs showboard
+          echo "parada: $took s, código de salida: $code"
+          test "$code" = 0 && test "$took" -lt 5

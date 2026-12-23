@@ -1,0 +1,3 @@
+# Las expresiones cortas se quedan en una línea mientras quepan en 100 caracteres:
+# los listados del libro son más compactos y los números de línea, más estables.
+use_small_heuristics = "Max"
