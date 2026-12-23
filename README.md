@@ -1,9 +1,19 @@
-# Código del libro "Rust para la era de los agentes"
+<p align="center"><a href="https://www.amazon.es/dp/B0HXFNBTML"><img src="images/cover.png" width="280" alt="Portada de Rust para la era de los agentes: un cangrejo con una ventana de terminal en la pinza"></a></p>
 
-[![CI](https://github.com/asaptf/rust-book-code-es/actions/workflows/ci.yml/badge.svg)](https://github.com/asaptf/rust-book-code-es/actions/workflows/ci.yml)
+<h1 align="center">Rust para la era de los agentes</h1>
 
-Todos los ejemplos del libro de Andrey Sapunov. Cada ejemplo compila y pasa los tests en
-Linux, macOS y Windows: CI lo comprueba con cada cambio.
+<p align="center"><b>Código del libro</b> de Andrey Sapunov</p>
+
+<p align="center"><a href="https://github.com/asaptf/rust-book-code-ru">Русский</a> · <a href="https://github.com/asaptf/rust-book-code-en">English</a> · <b>Español</b></p>
+
+<p align="center"><a href="https://www.amazon.es/dp/B0HXFNBTML"><b>Comprar el libro en Amazon</b></a></p>
+
+<p align="center"><a href="https://github.com/asaptf/rust-book-code-es/actions/workflows/ci.yml"><img src="https://github.com/asaptf/rust-book-code-es/actions/workflows/ci.yml/badge.svg" alt="CI"></a></p>
+
+Todos los ejemplos de *Rust para la era de los agentes: El lenguaje que revisa el código
+por ti y por tus agentes*, [disponible en Amazon](https://www.amazon.es/dp/B0HXFNBTML).
+Cada ejemplo compila y pasa los tests en Linux, macOS y Windows: CI lo comprueba con cada
+cambio.
 
 ## Cómo ejecutarlo
 
